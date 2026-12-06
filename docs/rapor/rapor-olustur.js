@@ -511,7 +511,7 @@ const bolum6 = [
     ['FR-10', 'Tamamlandı', 'T-01; seedIfEmpty testi'],
     ['FR-11', 'Kapsam dışı', 'Gelecek çalışma'],
   ], [1, 1.5, 5]),
-  P('Must, Should ve Could önceliğindeki gereksinimlerin tamamı gerçekleştirilmiştir. NFR-01, NFR-02, NFR-04 ve NFR-06 testlerle doğrulanmıştır. NFR-03 web ve Expo Go üzerinde çalıştırılarak, NFR-05 ise algoritmanın doğrusal karmaşıklığıyla gerekçelendirilmiştir; büyük veriyle performans ölçümü yapılmamıştır.'),
+  P('Must, Should ve Could önceliğindeki gereksinimlerin tamamı gerçekleştirilmiştir. NFR-01, NFR-02, NFR-04 ve NFR-06 testlerle doğrulanmıştır. NFR-03 web tarayıcısında çalıştırılarak doğrulanmıştır (Android/iOS cihazda Expo Go ile deneme bu rapor hazırlanırken yapılmamıştır); NFR-05 ise algoritmanın doğrusal karmaşıklığıyla gerekçelendirilmiştir; büyük veriyle performans ölçümü yapılmamıştır.'),
   H2('6.2 Proje Kapsamında Karşılaşılan Sorunlar'),
   bullet('Expo SDK 58 ve ilgili kütüphanelerin (Expo Router, RNTL 14, TypeScript 6) güncel sürümlerinde API ve davranış değişiklikleri.'),
   bullet('İç içe (yığın + sekme) gezinmede rota parametrelerinin alt ekranlara aktarılmaması (Bölüm 5.6, hata #1).'),
