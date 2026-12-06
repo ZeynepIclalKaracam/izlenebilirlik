@@ -1,0 +1,66 @@
+classDiagram
+  direction TB
+  class Project {
+    +id: number
+    +name: string
+    +description: string
+    +createdAt: string
+  }
+  class Requirement {
+    +id: number
+    +projectId: number
+    +code: string
+    +title: string
+    +priority: Priority
+  }
+  class TestCase {
+    +id: number
+    +projectId: number
+    +code: string
+    +title: string
+    +status: TestStatus
+    +lastRunAt: string
+  }
+  class Link {
+    +requirementId: number
+    +testCaseId: number
+  }
+  class SqlExecutor {
+    <<interface>>
+    +run(sql, params)
+    +all(sql, params)
+    +exec(sql)
+  }
+  class TraceRepository {
+    -db: SqlExecutor
+    +createProject(input) Project
+    +saveRequirement(input) Requirement
+    +saveTestCase(input) TestCase
+    +setTestStatus(id, status)
+    +setLinksForRequirement(reqId, testIds)
+    +getCoverage(projectId) CoverageReport
+  }
+  class Validation {
+    <<module>>
+    +normalizeCode(raw) string
+    +validateRequirementInput()
+    +validateTestCaseInput()
+  }
+  class Coverage {
+    <<module>>
+    +requirementStatus(tests) RequirementStatus
+    +buildCoverage(reqs, tests, links) CoverageReport
+  }
+  class ValidationError {
+    +field: string
+    +message: string
+  }
+  Project "1" --> "*" Requirement
+  Project "1" --> "*" TestCase
+  Requirement "1" --> "*" Link
+  TestCase "1" --> "*" Link
+  TraceRepository --> SqlExecutor
+  TraceRepository ..> Validation
+  TraceRepository ..> Coverage
+  Validation ..> ValidationError
+  TraceRepository ..> Project

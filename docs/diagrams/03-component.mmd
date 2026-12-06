@@ -1,0 +1,24 @@
+flowchart TB
+  subgraph UI["Sunum Katmanı (React Native + Expo Router)"]
+    R["src/app — rotalar"] --> SC["src/screens — ekranlar"]
+    SC --> C["src/ui — bileşenler, tema, hook'lar"]
+  end
+  subgraph DATA["Veri Katmanı (src/data)"]
+    CTX["RepositoryContext"] --> REPO["TraceRepository"]
+    REPO --> EX["SqlExecutor arayüzü"]
+    SEED["seed.ts"] --> REPO
+    SCH["schema.ts (migrate)"] --> EX
+  end
+  subgraph DOM["Alan Katmanı (src/domain) — saf TypeScript"]
+    V["validation.ts"]
+    COV["coverage.ts"]
+    CSV["csv.ts"]
+    T["types.ts / labels.ts"]
+  end
+  SC --> CTX
+  SC --> CSV
+  REPO --> V
+  REPO --> COV
+  EX -->|uygulamada| SQ[("expo-sqlite<br/>izlenebilirlik.db")]
+  EX -.->|testlerde| SJ[("sql.js<br/>bellek içi")]
+  SC --> SH["expo-sharing / expo-file-system"]

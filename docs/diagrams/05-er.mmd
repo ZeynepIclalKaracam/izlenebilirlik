@@ -1,0 +1,26 @@
+erDiagram
+  PROJECTS ||--o{ REQUIREMENTS : "içerir"
+  PROJECTS ||--o{ TEST_CASES : "içerir"
+  REQUIREMENTS ||--o{ LINKS : "doğrulanır"
+  TEST_CASES ||--o{ LINKS : "doğrular"
+  PROJECTS { INTEGER id PK
+    TEXT name
+    TEXT description
+    TEXT created_at }
+  REQUIREMENTS { INTEGER id PK
+    INTEGER project_id FK
+    TEXT code "UNIQUE(project_id, code)"
+    TEXT title
+    TEXT description
+    TEXT priority "MUST|SHOULD|COULD|WONT"
+    TEXT created_at }
+  TEST_CASES { INTEGER id PK
+    INTEGER project_id FK
+    TEXT code "UNIQUE(project_id, code)"
+    TEXT title
+    TEXT steps
+    TEXT expected
+    TEXT status "PASSED|FAILED|NOT_RUN"
+    TEXT last_run_at }
+  LINKS { INTEGER requirement_id PK,FK
+    INTEGER test_case_id PK,FK }

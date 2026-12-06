@@ -1,0 +1,22 @@
+sequenceDiagram
+  actor K as Test Mühendisi
+  participant T as TestsTab
+  participant R as TraceRepository
+  participant DB as SQLite
+  participant P as ReportTab
+  participant C as coverage.ts
+  K->>T: "✗ Kaldı" düğmesine basar
+  T->>R: setTestStatus(id, 'FAILED')
+  R->>DB: UPDATE test_cases SET status, last_run_at
+  DB-->>R: OK
+  R-->>T: tamam
+  T->>R: listTestCases(projectId)
+  R-->>T: güncel liste (rozet "Kaldı")
+  K->>P: Rapor sekmesine geçer
+  P->>R: getCoverage(projectId)
+  R->>DB: SELECT requirements, test_cases, links
+  DB-->>R: satırlar
+  R->>C: buildCoverage(reqs, tests, links)
+  C-->>R: CoverageReport (durum FAILING)
+  R-->>P: rapor
+  P-->>K: Kapsam %, Başarı %, başarısız gereksinimler

@@ -1,0 +1,26 @@
+flowchart LR
+  QA(["👤 Test / Kalite Mühendisi"])
+  PM(["👤 Proje Yöneticisi"])
+  subgraph S["İzlenebilirlik Uygulaması"]
+    UC1([Proje oluştur / sil])
+    UC2([Gereksinim ekle / düzenle / sil])
+    UC3([Test senaryosu ekle / düzenle / sil])
+    UC4([Gereksinimi testlere bağla])
+    UC5([Test sonucu gir])
+    UC6([İzlenebilirlik matrisini görüntüle])
+    UC7([Kapsam raporunu görüntüle])
+    UC8([CSV olarak dışa aktar])
+    UC9([Girdiyi doğrula])
+  end
+  PM --- UC1
+  PM --- UC2
+  PM --- UC7
+  PM --- UC8
+  QA --- UC3
+  QA --- UC4
+  QA --- UC5
+  QA --- UC6
+  QA --- UC7
+  UC2 -. "«include»" .-> UC9
+  UC3 -. "«include»" .-> UC9
+  UC7 -. "«extend»" .-> UC8
