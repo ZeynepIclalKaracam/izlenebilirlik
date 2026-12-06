@@ -43,9 +43,10 @@ npx expo start --android  # bağlı cihaz / emülatör
 ## Testler
 
 ```bash
-npm test               # 34 otomatik test (birim + SQLite entegrasyon + ekran)
+npm test               # 40 otomatik test (birim + SQLite entegrasyon + ekran)
 npm test -- --coverage # kod kapsamı raporu
 npm run typecheck      # TypeScript tip denetimi
+npm run lint           # ESLint denetimi
 ```
 
 ## Klasör yapısı
