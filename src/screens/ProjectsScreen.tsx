@@ -50,7 +50,7 @@ export default function ProjectsScreen() {
         ListEmptyComponent={projects ? <EmptyState text="Henüz proje yok. Yeni bir proje ekleyin." /> : undefined}
         renderItem={({ item }) => (
           <Card
-            onPress={() => router.push({ pathname: '/project/[projectId]', params: { projectId: item.id, name: item.name } })}
+            onPress={() => router.push({ pathname: '/project/[projectId]', params: { projectId: item.id } })}
             onLongPress={() =>
               confirm('Proje silinsin mi?', `"${item.name}" ve tüm gereksinim/testleri silinecek.`, async () => {
                 await repo.deleteProject(item.id);

@@ -27,6 +27,11 @@ export class TraceRepository {
     return this.db.all<Project>(`SELECT ${PROJECT_COLS} FROM projects ORDER BY id DESC`);
   }
 
+  async getProject(id: number): Promise<Project | null> {
+    const [p] = await this.db.all<Project>(`SELECT ${PROJECT_COLS} FROM projects WHERE id = ?`, [id]);
+    return p ?? null;
+  }
+
   async createProject(input: { name: string; description: string }): Promise<Project> {
     validateProjectInput(input);
     const r = await this.db.run('INSERT INTO projects (name, description, created_at) VALUES (?, ?, ?)', [

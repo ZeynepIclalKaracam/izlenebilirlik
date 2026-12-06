@@ -1,14 +1,15 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { useRepository } from '../data/RepositoryContext';
 import { PRIORITY_LABELS, STATUS_LABELS } from '../domain/labels';
 import { Badge, Card, EmptyState, Fab } from '../ui/components';
 import { useFocusData } from '../ui/hooks';
+import { useProjectId } from '../ui/ProjectContext';
 import { colors, requirementStatusColors } from '../ui/theme';
 
 export default function RequirementsTab() {
   const repo = useRepository();
-  const projectId = Number(useLocalSearchParams<{ projectId: string }>().projectId);
+  const projectId = useProjectId();
   const { data } = useFocusData(() => repo.getCoverage(projectId), [repo, projectId]);
 
   return (

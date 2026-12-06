@@ -26,6 +26,11 @@ describe('TraceRepository (SQLite entegrasyon)', () => {
     expect(cov.items[0].tests.map((x) => x.code)).toEqual(['TC-01']);
   });
 
+  it('getProject kimliğe göre projeyi, yoksa null döner', async () => {
+    expect((await repo.getProject(projectId))?.name).toBe('Demo');
+    expect(await repo.getProject(9999)).toBeNull();
+  });
+
   it('kodu normalize ederek kaydeder', async () => {
     const r = await newReq('  gr-07 ');
     expect(r.code).toBe('GR-07');

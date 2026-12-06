@@ -1,15 +1,16 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { useRepository } from '../data/RepositoryContext';
 import { TEST_STATUS_LABELS } from '../domain/labels';
 import { TestStatus } from '../domain/types';
 import { Badge, Button, Card, EmptyState, Fab } from '../ui/components';
 import { showError, useFocusData } from '../ui/hooks';
+import { useProjectId } from '../ui/ProjectContext';
 import { colors, testStatusColors } from '../ui/theme';
 
 export default function TestsTab() {
   const repo = useRepository();
-  const projectId = Number(useLocalSearchParams<{ projectId: string }>().projectId);
+  const projectId = useProjectId();
   const { data: tests, reload } = useFocusData(() => repo.listTestCases(projectId), [repo, projectId]);
 
   const setStatus = async (id: number, status: TestStatus) => {

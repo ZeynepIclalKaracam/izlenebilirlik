@@ -1,4 +1,3 @@
-import { useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRepository } from '../data/RepositoryContext';
 import { buildCoverage } from '../domain/coverage';
@@ -6,6 +5,7 @@ import { STATUS_LABELS, TEST_STATUS_LABELS } from '../domain/labels';
 import { TestStatus } from '../domain/types';
 import { Badge, EmptyState } from '../ui/components';
 import { useFocusData } from '../ui/hooks';
+import { useProjectId } from '../ui/ProjectContext';
 import { colors, requirementStatusColors, testStatusColors } from '../ui/theme';
 
 const CELL = 52;
@@ -14,7 +14,7 @@ const FIRST = 76;
 /** İzlenebilirlik matrisi: satırlar gereksinim, sütunlar test; dolu hücre bağlantıyı ve testin sonucunu gösterir. */
 export default function MatrixTab() {
   const repo = useRepository();
-  const projectId = Number(useLocalSearchParams<{ projectId: string }>().projectId);
+  const projectId = useProjectId();
   const { data } = useFocusData(async () => {
     const [reqs, tests, links] = await Promise.all([
       repo.listRequirements(projectId),

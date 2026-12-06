@@ -1,5 +1,4 @@
 import { File, Paths } from 'expo-file-system';
-import { useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRepository } from '../data/RepositoryContext';
@@ -8,6 +7,7 @@ import { coverageToCsv } from '../domain/csv';
 import { PRIORITY_LABELS } from '../domain/labels';
 import { Button, Card } from '../ui/components';
 import { showError, useFocusData } from '../ui/hooks';
+import { useProjectId } from '../ui/ProjectContext';
 import { colors } from '../ui/theme';
 
 const FILE_NAME = 'izlenebilirlik-raporu.csv';
@@ -36,7 +36,7 @@ async function exportCsv(report: CoverageReport) {
 
 export default function ReportTab() {
   const repo = useRepository();
-  const projectId = Number(useLocalSearchParams<{ projectId: string }>().projectId);
+  const projectId = useProjectId();
   const { data: report } = useFocusData(() => repo.getCoverage(projectId), [repo, projectId]);
   if (!report) return null;
 

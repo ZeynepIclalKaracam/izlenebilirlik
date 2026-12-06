@@ -1,6 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, Tabs, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import type { ColorValue } from 'react-native';
+import { useRepository } from '../../../data/RepositoryContext';
+import { ProjectIdContext } from '../../../ui/ProjectContext';
 import { colors } from '../../../ui/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -9,10 +12,17 @@ const icon =
   ({ color, size }: { color: ColorValue; size: number }) => <Ionicons name={name} color={color as string} size={size} />;
 
 export default function ProjectTabsLayout() {
-  const { name } = useLocalSearchParams<{ name?: string }>();
+  const repo = useRepository();
+  const projectId = Number(useLocalSearchParams<{ projectId: string }>().projectId);
+  const [name, setName] = useState('Proje');
+
+  useEffect(() => {
+    repo.getProject(projectId).then((p) => p && setName(p.name));
+  }, [repo, projectId]);
+
   return (
-    <>
-      <Stack.Screen options={{ title: name ?? 'Proje' }} />
+    <ProjectIdContext.Provider value={projectId}>
+      <Stack.Screen options={{ title: name }} />
       <Tabs
         screenOptions={{
           headerShown: false,
@@ -25,6 +35,6 @@ export default function ProjectTabsLayout() {
         <Tabs.Screen name="matrix" options={{ title: 'Matris', tabBarIcon: icon('grid') }} />
         <Tabs.Screen name="report" options={{ title: 'Rapor', tabBarIcon: icon('pie-chart') }} />
       </Tabs>
-    </>
+    </ProjectIdContext.Provider>
   );
 }
