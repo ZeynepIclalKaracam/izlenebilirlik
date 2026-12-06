@@ -7,9 +7,11 @@ import { ProjectIdContext } from '../../../ui/ProjectContext';
 import { colors } from '../../../ui/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
-const icon =
-  (name: IconName) =>
-  ({ color, size }: { color: ColorValue; size: number }) => <Ionicons name={name} color={color as string} size={size} />;
+function icon(name: IconName) {
+  return function TabIcon({ color, size }: { color: ColorValue; size: number }) {
+    return <Ionicons name={name} color={color as string} size={size} />;
+  };
+}
 
 export default function ProjectTabsLayout() {
   const repo = useRepository();
@@ -17,7 +19,10 @@ export default function ProjectTabsLayout() {
   const [name, setName] = useState('Proje');
 
   useEffect(() => {
-    repo.getProject(projectId).then((p) => p && setName(p.name));
+    repo
+      .getProject(projectId)
+      .then((p) => p && setName(p.name))
+      .catch(() => undefined); // başlık yüklenemezse varsayılan "Proje" kalır
   }, [repo, projectId]);
 
   return (

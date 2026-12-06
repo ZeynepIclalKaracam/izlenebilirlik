@@ -1,9 +1,10 @@
 // Testlerde gerçek SQLite motorunu (sql.js, WebAssembly derlemesi) SqlExecutor arayüzüyle sarar.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const initSqlJs = require('sql.js/dist/sql-wasm-inline.js');
 import { SqlExecutor } from '../../sql';
 import { migrate } from '../../schema';
 import { TraceRepository } from '../../repository';
+// sql.js'in bu derlemesinin tip tanımı yok; require ile yüklenir.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const initSqlJs = require('sql.js/dist/sql-wasm-inline.js');
 
 export async function createSqlJsExecutor(): Promise<SqlExecutor> {
   const SQL = await initSqlJs();

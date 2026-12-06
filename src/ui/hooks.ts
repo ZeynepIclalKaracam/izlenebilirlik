@@ -2,14 +2,16 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, Platform } from 'react-native';
 
-/** Ekran her odaklandığında veriyi yeniden yükler (başka ekranda yapılan değişiklik hemen görünür). */
-export function useFocusData<T>(load: () => Promise<T>, deps: unknown[]) {
+/**
+ * Ekran her odaklandığında veriyi yeniden yükler (başka ekranda yapılan değişiklik hemen görünür).
+ * `load` useCallback ile sarılmalıdır; bağımlılıkları değişince veri yeniden yüklenir.
+ */
+export function useFocusData<T>(load: () => Promise<T>) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
 
   useFocusEffect(
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     useCallback(() => {
       let active = true;
       load()
@@ -18,7 +20,9 @@ export function useFocusData<T>(load: () => Promise<T>, deps: unknown[]) {
       return () => {
         active = false;
       };
-    }, [...deps, version]),
+      // version, reload() çağrıldığında yeniden yüklemeyi tetikler.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [load, version]),
   );
 
   return { data, error, reload: () => setVersion((v) => v + 1) };

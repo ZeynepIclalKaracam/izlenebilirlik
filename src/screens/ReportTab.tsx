@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -37,7 +38,7 @@ async function exportCsv(report: CoverageReport) {
 export default function ReportTab() {
   const repo = useRepository();
   const projectId = useProjectId();
-  const { data: report } = useFocusData(() => repo.getCoverage(projectId), [repo, projectId]);
+  const { data: report } = useFocusData(useCallback(() => repo.getCoverage(projectId), [repo, projectId]));
   if (!report) return null;
 
   const uncovered = report.items.filter((i) => i.status === 'UNCOVERED');

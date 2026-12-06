@@ -97,6 +97,22 @@ describe('TraceRepository (SQLite entegrasyon)', () => {
     expect(saved.lastRunAt).toBeNull();
   });
 
+  it('başka projenin testine bağlantı kurulmaz', async () => {
+    const r = await newReq();
+    const other = (await repo.createProject({ name: 'Diğer', description: '' })).id;
+    const foreign = await repo.saveTestCase({ projectId: other, code: 'TC-01', title: 'x', steps: '', expected: '', status: 'NOT_RUN' });
+    await repo.setLinksForRequirement(r.id, [foreign.id]);
+    expect(await repo.linkedTestCount(r.id)).toBe(0);
+  });
+
+  it('aynı anda iki bağlantı kaydı çakışmadan sırayla uygulanır', async () => {
+    const r = await newReq();
+    const t1 = await newTest('TC-01');
+    const t2 = await newTest('TC-02');
+    await Promise.all([repo.setLinksForRequirement(r.id, [t1.id]), repo.setLinksForRequirement(r.id, [t2.id])]);
+    expect(await repo.listLinks(projectId)).toEqual([{ requirementId: r.id, testCaseId: t2.id }]);
+  });
+
   it('linkedTestCount bağlı test sayısını döner', async () => {
     const r = await newReq();
     const t = await newTest();

@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRepository } from '../data/RepositoryContext';
 import { requirementStatus } from '../domain/coverage';
@@ -15,23 +15,26 @@ export default function RequirementDetailScreen() {
   const id = Number(params.id);
   const projectId = Number(params.projectId);
 
-  const { data } = useFocusData(async () => {
+  const { data } = useFocusData(useCallback(async () => {
     const [requirement, tests, links] = await Promise.all([
       repo.getRequirement(id),
       repo.listTestCases(projectId),
       repo.listLinks(projectId),
     ]);
     return { requirement, tests, linked: links.filter((l) => l.requirementId === id).map((l) => l.testCaseId) };
-  }, [repo, id, projectId]);
+  }, [repo, id, projectId]));
 
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [dirty, setDirty] = useState(false);
-  useEffect(() => {
-    if (data) {
-      setSelected(new Set(data.linked));
-      setDirty(false);
-    }
-  }, [data]);
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
+  // Ekrana her dönüşte veri tazelenir; kullanıcının henüz kaydetmediği seçim ezilmez.
+  // (Yeni veri geldiğinde durumu çizim sırasında ayarlamak, React'in önerdiği efektsiz yöntemdir.)
+  const [seenData, setSeenData] = useState(data);
+  if (data !== seenData) {
+    setSeenData(data);
+    if (data && !dirty) setSelected(new Set(data.linked));
+  }
 
   if (!data) return null;
   const { requirement, tests } = data;
@@ -49,21 +52,35 @@ export default function RequirementDetailScreen() {
   };
 
   const saveLinks = async () => {
+    if (savingRef.current) return; // çift dokunuşta ikinci kayıt başlamaz
+    savingRef.current = true;
+    setSaving(true);
     try {
       await repo.setLinksForRequirement(id, [...selected]);
       setDirty(false);
     } catch {
       showError('Bağlantılar kaydedilemedi');
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
   };
 
   const remove = async () => {
-    const n = await repo.linkedTestCount(id);
-    const msg = n > 0 ? `Bu gereksinime bağlı ${n} test var. Silinsin mi?` : `${requirement.code} silinecek.`;
-    confirm('Gereksinim silinsin mi?', msg, async () => {
-      await repo.deleteRequirement(id);
-      router.back();
-    });
+    try {
+      const n = await repo.linkedTestCount(id);
+      const msg = n > 0 ? `Bu gereksinime bağlı ${n} test var. Silinsin mi?` : `${requirement.code} silinecek.`;
+      confirm('Gereksinim silinsin mi?', msg, async () => {
+        try {
+          await repo.deleteRequirement(id);
+          router.back();
+        } catch {
+          showError('Gereksinim silinemedi');
+        }
+      });
+    } catch {
+      showError('Gereksinim silinemedi');
+    }
   };
 
   return (
@@ -112,7 +129,7 @@ export default function RequirementDetailScreen() {
         );
       })}
       {tests.length > 0 ? (
-        <Button title={dirty ? 'Bağlantıları Kaydet' : 'Bağlantılar kayıtlı'} disabled={!dirty} onPress={saveLinks} style={{ marginTop: 8 }} />
+        <Button title={dirty ? 'Bağlantıları Kaydet' : 'Bağlantılar kayıtlı'} disabled={!dirty || saving} onPress={saveLinks} style={{ marginTop: 8 }} />
       ) : null}
     </ScrollView>
   );

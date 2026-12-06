@@ -153,19 +153,39 @@ export class TraceRepository {
     );
   }
 
-  /** Gereksinimin bağlı test listesini verilen listeyle değiştirir (tek işlem içinde). */
-  async setLinksForRequirement(requirementId: number, testCaseIds: number[]): Promise<void> {
-    await this.db.exec('BEGIN');
-    try {
-      await this.db.run('DELETE FROM links WHERE requirement_id = ?', [requirementId]);
-      for (const tid of new Set(testCaseIds)) {
-        await this.db.run('INSERT INTO links (requirement_id, test_case_id) VALUES (?, ?)', [requirementId, tid]);
+  /**
+   * Gereksinimin bağlı test listesini verilen listeyle değiştirir (tek işlem içinde).
+   * Yalnızca gereksinimle aynı projedeki testler bağlanır. Tek SQLite bağlantısı paylaşıldığı için
+   * işlemler bir kuyrukta sıraya alınır; aynı anda gelen iki çağrı iç içe BEGIN üretmez.
+   */
+  setLinksForRequirement(requirementId: number, testCaseIds: number[]): Promise<void> {
+    return this.serialize(async () => {
+      await this.db.exec('BEGIN');
+      try {
+        await this.db.run('DELETE FROM links WHERE requirement_id = ?', [requirementId]);
+        for (const tid of new Set(testCaseIds)) {
+          await this.db.run(
+            `INSERT INTO links (requirement_id, test_case_id)
+             SELECT r.id, t.id FROM requirements r JOIN test_cases t ON t.project_id = r.project_id
+              WHERE r.id = ? AND t.id = ?`,
+            [requirementId, tid],
+          );
+        }
+        await this.db.exec('COMMIT');
+      } catch (e) {
+        await this.db.exec('ROLLBACK');
+        throw e;
       }
-      await this.db.exec('COMMIT');
-    } catch (e) {
-      await this.db.exec('ROLLBACK');
-      throw e;
-    }
+    });
+  }
+
+  private queue: Promise<unknown> = Promise.resolve();
+
+  /** Verilen işi önceki işler bitince çalıştırır (önceki işin hatası sonrakini engellemez). */
+  private serialize<T>(task: () => Promise<T>): Promise<T> {
+    const run = this.queue.then(task, task);
+    this.queue = run.catch(() => undefined);
+    return run;
   }
 
   // ---------- Rapor ----------

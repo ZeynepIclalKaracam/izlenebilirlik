@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { router } from 'expo-router';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { useRepository } from '../data/RepositoryContext';
@@ -10,7 +11,7 @@ import { colors, requirementStatusColors } from '../ui/theme';
 export default function RequirementsTab() {
   const repo = useRepository();
   const projectId = useProjectId();
-  const { data } = useFocusData(() => repo.getCoverage(projectId), [repo, projectId]);
+  const { data } = useFocusData(useCallback(() => repo.getCoverage(projectId), [repo, projectId]));
 
   return (
     <View style={styles.container}>

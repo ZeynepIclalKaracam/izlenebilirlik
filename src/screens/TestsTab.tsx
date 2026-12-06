@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { router } from 'expo-router';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { useRepository } from '../data/RepositoryContext';
@@ -11,7 +12,7 @@ import { colors, testStatusColors } from '../ui/theme';
 export default function TestsTab() {
   const repo = useRepository();
   const projectId = useProjectId();
-  const { data: tests, reload } = useFocusData(() => repo.listTestCases(projectId), [repo, projectId]);
+  const { data: tests, reload } = useFocusData(useCallback(() => repo.listTestCases(projectId), [repo, projectId]));
 
   const setStatus = async (id: number, status: TestStatus) => {
     try {

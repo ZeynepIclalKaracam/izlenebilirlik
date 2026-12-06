@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { useRepository } from '../data/RepositoryContext';
 import { ValidationError } from '../domain/validation';
@@ -9,13 +9,19 @@ import { colors } from '../ui/theme';
 
 export default function ProjectsScreen() {
   const repo = useRepository();
-  const { data: projects, reload } = useFocusData(() => repo.listProjects(), [repo]);
+  const { data: projects, reload } = useFocusData(useCallback(() => repo.listProjects(), [repo]));
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [nameError, setNameError] = useState<string>();
 
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
+
   const save = async () => {
+    if (savingRef.current) return; // çift dokunuşta ikinci proje oluşmaz
+    savingRef.current = true;
+    setSaving(true);
     try {
       await repo.createProject({ name, description });
       setName('');
@@ -26,6 +32,18 @@ export default function ProjectsScreen() {
     } catch (e) {
       if (e instanceof ValidationError) setNameError(e.message);
       else showError('Proje kaydedilemedi');
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
+  };
+
+  const remove = async (id: number) => {
+    try {
+      await repo.deleteProject(id);
+      reload();
+    } catch {
+      showError('Proje silinemedi');
     }
   };
 
@@ -37,7 +55,7 @@ export default function ProjectsScreen() {
           <TextField label="Açıklama" value={description} onChangeText={setDescription} multiline />
           <View style={styles.row}>
             <Button title="Vazgeç" variant="secondary" onPress={() => setAdding(false)} style={styles.flex} />
-            <Button title="Kaydet" onPress={save} style={styles.flex} />
+            <Button title="Kaydet" onPress={save} disabled={saving} style={styles.flex} />
           </View>
         </Card>
       ) : (
@@ -52,10 +70,9 @@ export default function ProjectsScreen() {
           <Card
             onPress={() => router.push({ pathname: '/project/[projectId]', params: { projectId: item.id } })}
             onLongPress={() =>
-              confirm('Proje silinsin mi?', `"${item.name}" ve tüm gereksinim/testleri silinecek.`, async () => {
-                await repo.deleteProject(item.id);
-                reload();
-              })
+              confirm('Proje silinsin mi?', `"${item.name}" ve tüm gereksinim/testleri silinecek.`, () =>
+                remove(item.id),
+              )
             }
           >
             <Text style={styles.title}>{item.name}</Text>

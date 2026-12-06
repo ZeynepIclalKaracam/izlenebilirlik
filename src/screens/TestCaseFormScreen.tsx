@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { useRepository } from '../data/RepositoryContext';
 import { TestStatus } from '../domain/types';
@@ -24,30 +24,46 @@ export default function TestCaseFormScreen() {
 
   useEffect(() => {
     if (!id) return;
-    repo.getTestCase(id).then((t) => {
-      if (!t) return;
-      setCode(t.code);
-      setTitle(t.title);
-      setSteps(t.steps);
-      setExpected(t.expected);
-      setStatus(t.status);
-    });
+    repo
+      .getTestCase(id)
+      .then((t) => {
+        if (!t) return;
+        setCode(t.code);
+        setTitle(t.title);
+        setSteps(t.steps);
+        setExpected(t.expected);
+        setStatus(t.status);
+      })
+      .catch(() => showError('Test senaryosu yüklenemedi'));
   }, [id, repo]);
 
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
+
   const save = async () => {
+    if (savingRef.current) return; // çift dokunuşta ikinci kayıt başlamaz
+    savingRef.current = true;
+    setSaving(true);
     try {
       await repo.saveTestCase({ id, projectId, code, title, steps, expected, status });
       router.back();
     } catch (e) {
       if (e instanceof ValidationError) setErrors({ [e.field]: e.message });
       else showError('İşlem kaydedilemedi');
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
   };
 
   const remove = () =>
     confirm('Test silinsin mi?', `${code} ve gereksinim bağlantıları silinecek.`, async () => {
-      await repo.deleteTestCase(id!);
-      router.back();
+      try {
+        await repo.deleteTestCase(id!);
+        router.back();
+      } catch {
+        showError('Test silinemedi');
+      }
     });
 
   return (
@@ -57,7 +73,7 @@ export default function TestCaseFormScreen() {
       <TextField label="Başlık" value={title} onChangeText={setTitle} error={errors.title} />
       <TextField label="Adımlar" value={steps} onChangeText={setSteps} multiline />
       <TextField label="Beklenen sonuç" value={expected} onChangeText={setExpected} multiline />
-      <Button title="Kaydet" onPress={save} style={{ marginTop: 8 }} />
+      <Button title="Kaydet" onPress={save} disabled={saving} style={{ marginTop: 8 }} />
       {id ? <Button title="Testi Sil" variant="danger" onPress={remove} style={{ marginTop: 10 }} /> : null}
     </ScrollView>
   );

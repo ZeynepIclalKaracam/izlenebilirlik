@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRepository } from '../data/RepositoryContext';
 import { buildCoverage } from '../domain/coverage';
@@ -15,14 +16,14 @@ const FIRST = 76;
 export default function MatrixTab() {
   const repo = useRepository();
   const projectId = useProjectId();
-  const { data } = useFocusData(async () => {
+  const { data } = useFocusData(useCallback(async () => {
     const [reqs, tests, links] = await Promise.all([
       repo.listRequirements(projectId),
       repo.listTestCases(projectId),
       repo.listLinks(projectId),
     ]);
     return { report: buildCoverage(reqs, tests, links), tests, linkSet: new Set(links.map((l) => `${l.requirementId}:${l.testCaseId}`)) };
-  }, [repo, projectId]);
+  }, [repo, projectId]));
 
   if (!data) return null;
   const { report, tests, linkSet } = data;
