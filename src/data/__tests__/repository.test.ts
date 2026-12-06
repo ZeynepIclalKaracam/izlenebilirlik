@@ -120,15 +120,28 @@ describe('TraceRepository (SQLite entegrasyon)', () => {
     expect(await repo.linkedTestCount(r.id)).toBe(1);
   });
 
-  it('seedIfEmpty yalnızca boş veritabanında örnek proje ekler', async () => {
+  it('seedIfEmpty yalnızca boş veritabanında 6 örnek proje ekler', async () => {
     const fresh = await createTestRepository();
     await seedIfEmpty(fresh);
     await seedIfEmpty(fresh);
     const projects = await fresh.listProjects();
-    expect(projects).toHaveLength(1);
-    const cov = await fresh.getCoverage(projects[0].id);
-    expect(cov.total).toBeGreaterThanOrEqual(5);
-    expect(cov.items.some((i) => i.status === 'UNCOVERED')).toBe(true);
-    expect(cov.items.some((i) => i.status === 'FAILING')).toBe(true);
+    expect(projects).toHaveLength(6);
+    expect(new Set(projects.map((p) => p.name)).size).toBe(6);
+    expect(projects[0].name).toBe('Örnek: E-Ticaret Mobil');
+    const statuses = new Set<string>();
+    for (const p of projects) {
+      const cov = await fresh.getCoverage(p.id);
+      expect(cov.total).toBeGreaterThanOrEqual(5);
+      expect((await fresh.listTestCases(p.id)).length).toBeGreaterThanOrEqual(5);
+      cov.items.forEach((i) => statuses.add(i.status));
+    }
+    expect([...statuses].sort()).toEqual(['FAILING', 'NOT_RUN', 'PASSING', 'UNCOVERED']);
+  });
+
+  it('seedIfEmpty proje varsa örnek eklemez', async () => {
+    const fresh = await createTestRepository();
+    await fresh.createProject({ name: 'Benim projem', description: '' });
+    await seedIfEmpty(fresh);
+    expect(await fresh.listProjects()).toHaveLength(1);
   });
 });

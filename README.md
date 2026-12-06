@@ -38,12 +38,12 @@ npx expo start --web    # tarayıcıda çalıştırır (http://localhost:8081)
 npx expo start --android  # bağlı cihaz / emülatör
 ```
 
-İlk açılışta "Örnek: E-Ticaret Mobil" adlı demo projesi otomatik yüklenir.
+İlk açılışta 6 demo projesi otomatik yüklenir: E-Ticaret Mobil, Mobil Bankacılık, Hastane Randevu, Yemek Siparişi, Fitness Takip ve Kampüs Kütüphanesi. Fitness Takip projesinde kapsam %100'dür; diğerlerinde kapsanmayan, başarısız ve çalıştırılmamış gereksinimler bulunur. Örnekler yalnızca veritabanı boşken eklenir; daha önce kurulmuş uygulamada görmek için uygulama verisini temizleyin.
 
 ## Testler
 
 ```bash
-npm test               # 40 otomatik test (birim + SQLite entegrasyon + ekran)
+npm test               # 41 otomatik test (birim + SQLite entegrasyon + ekran)
 npm test -- --coverage # kod kapsamı raporu
 npm run typecheck      # TypeScript tip denetimi
 npm run lint           # ESLint denetimi

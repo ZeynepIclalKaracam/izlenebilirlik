@@ -439,10 +439,10 @@ const bolum4 = [
 ];
 
 const funcTests = [
-  ['T-01', 'Uygulamayı ilk kez aç', 'Örnek proje otomatik yüklenir, Projeler ekranında listelenir', 'Geçti'],
+  ['T-01', 'Uygulamayı ilk kez aç', '6 örnek proje otomatik yüklenir, Projeler ekranında listelenir', 'Geçti'],
   ['T-02', 'Boş adla proje kaydet', '"Proje adı boş olamaz" mesajı; kayıt yapılmaz', 'Geçti'],
   ['T-03', 'Gereksinim kodu olarak mevcut "GR-01" gir', '"Bu kod bu projede zaten kullanılıyor" mesajı alanın altında', 'Geçti'],
-  ['T-04', 'Örnek projede Rapor sekmesini aç', 'Kapsam %67 (4/6), Başarı %33 (2/6); GR-05, GR-06 kapsanmadı; GR-03 başarısız', 'Geçti'],
+  ['T-04', 'E-Ticaret örnek projesinde Rapor sekmesini aç', 'Kapsam %67 (4/6), Başarı %33 (2/6); GR-05, GR-06 kapsanmadı; GR-03 başarısız', 'Geçti'],
   ['T-05', 'TC-04 için "✓ Geçti"ye bas, Rapor\'u aç', 'TC-04 "Geçti", son çalıştırma güncel; Başarı %50, başarısız gereksinim yok', 'Geçti'],
   ['T-06', 'GR-05 detayında TC-01\'i işaretle ve kaydet', 'Kapsam %83 (5/6); kapsanmayan yalnızca GR-06', 'Geçti'],
   ['T-07', 'Matris sekmesini aç', 'Bağlı hücrelerde test sonucuna göre renkli işaret; boş satırlar kapsanmamış gereksinim', 'Geçti'],
@@ -465,7 +465,7 @@ const bolum5 = [
   H2('5.2 Birim Testleri'),
   P('Birim testleri alan katmanındaki iş kurallarını kapsar. Öne çıkan durumlar: durum türetiminin dört dalı ve öncelik sırası; 3 gereksinimden 2\'si kapsanmış örnekte %67/%33 hesaplaması; gereksinim yokken yüzdenin NaN yerine 0 olması; var olmayan teste bağlantının yok sayılması; " gr-01 " gibi girdinin normalize edilmesi; tekrar eden kodun büyük/küçük harf duyarsız reddi; CSV\'de virgül ve tırnak içeren başlığın doğru kaçışlanması.'),
   H2('5.3 Entegrasyon Testleri'),
-  P('Depo katmanı, sahte (mock) bir veritabanı yerine sql.js ile bellekte oluşturulan gerçek bir SQLite veritabanına karşı test edilmiştir. Böylece SQL sözdizimi, UNIQUE/CHECK kısıtları ve `ON DELETE CASCADE` davranışı da test kapsamındadır. Testler; bağlama sonrası kapsamın %100 olması, düzenlemede kendi kodunun tekrar sayılmaması, gereksinim/test/proje silindiğinde bağlantıların da silinmesi, bağlantı listesinin değiştirilmesi, test sonucu ile son çalıştırma zamanının birlikte güncellenmesi ve örnek verinin yalnızca bir kez yüklenmesini doğrular. Başka projenin testine bağlantı kurulamadığı ve aynı anda gelen iki bağlantı kaydının çakışmadan sırayla uygulandığı da doğrulanır. Ayrıca dört ekran gerçek depo ile birlikte render edilerek hata mesajının alanda göründüğü, kayıt sonrası geri dönüldüğü, ekrana geri dönüldüğünde kaydedilmemiş seçimin korunduğu ve Kaydet düğmesine çift dokunulduğunda tek kayıt oluştuğu test edilmiştir.'),
+  P('Depo katmanı, sahte (mock) bir veritabanı yerine sql.js ile bellekte oluşturulan gerçek bir SQLite veritabanına karşı test edilmiştir. Böylece SQL sözdizimi, UNIQUE/CHECK kısıtları ve `ON DELETE CASCADE` davranışı da test kapsamındadır. Testler; bağlama sonrası kapsamın %100 olması, düzenlemede kendi kodunun tekrar sayılmaması, gereksinim/test/proje silindiğinde bağlantıların da silinmesi, bağlantı listesinin değiştirilmesi, test sonucu ile son çalıştırma zamanının birlikte güncellenmesi ve altı örnek projenin yalnızca veritabanı boşken, bir kez yüklenmesini doğrular. Başka projenin testine bağlantı kurulamadığı ve aynı anda gelen iki bağlantı kaydının çakışmadan sırayla uygulandığı da doğrulanır. Ayrıca dört ekran gerçek depo ile birlikte render edilerek hata mesajının alanda göründüğü, kayıt sonrası geri dönüldüğü, ekrana geri dönüldüğünde kaydedilmemiş seçimin korunduğu ve Kaydet düğmesine çift dokunulduğunda tek kayıt oluştuğu test edilmiştir.'),
   H2('5.4 Fonksiyonel Test Senaryoları'),
   P('Aşağıdaki senaryolar uygulamanın web derlemesi üzerinde mobil görünümde elle yürütülmüştür. Sonuç sütunu gerçek gözlemi yansıtır.'),
   ...table('Fonksiyonel test senaryoları ve sonuçları', ['Kod', 'Senaryo', 'Beklenen sonuç', 'Sonuç'], funcTests, [0.8, 2.6, 3.8, 1.8]),
@@ -575,7 +575,7 @@ const ekler = [
   numbered('Telefonda çalıştırma: `npx expo start` komutu verilir, terminaldeki QR kod Expo Go ile okutulur.', 'kurulum'),
   numbered('Tarayıcıda çalıştırma: `npx expo start --web` (varsayılan adres http://localhost:8081).', 'kurulum'),
   numbered('Testler: `npm test`; kod kapsamı: `npm test -- --coverage`; tip denetimi: `npm run typecheck`.', 'kurulum'),
-  numbered('İlk açılışta "Örnek: E-Ticaret Mobil" projesi yüklenir; demo senaryosu README.md dosyasındadır.', 'kurulum'),
+  numbered('İlk açılışta altı örnek proje yüklenir (E-Ticaret, Bankacılık, Hastane Randevu, Yemek Siparişi, Fitness, Kütüphane); demo senaryosu README.md dosyasındadır.', 'kurulum'),
   H2('Ek B: Otomatik Test Raporu'),
   P(`Aşağıdaki liste rapor üretilirken \`jest --json\` çıktısından otomatik alınmıştır (${jest.numPassedTests}/${jest.numTotalTests} geçti).`),
   ...table('Tüm otomatik testler', ['Dosya', 'Tür', 'Test', 'Sonuç'], testRows, [2.4, 1.6, 5.2, 0.9]),
