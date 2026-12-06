@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, Tabs, useLocalSearchParams } from 'expo-router';
+import type { ColorValue } from 'react-native';
 import { colors } from '../../../ui/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 const icon =
   (name: IconName) =>
-  ({ color, size }: { color: string; size: number }) => <Ionicons name={name} color={color} size={size} />;
+  ({ color, size }: { color: ColorValue; size: number }) => <Ionicons name={name} color={color as string} size={size} />;
 
 export default function ProjectTabsLayout() {
   const { name } = useLocalSearchParams<{ name?: string }>();

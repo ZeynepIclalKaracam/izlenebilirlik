@@ -47,7 +47,7 @@ export default function ProjectsScreen() {
       <FlatList
         data={projects ?? []}
         keyExtractor={(p) => String(p.id)}
-        ListEmptyComponent={projects ? <EmptyState text="Henüz proje yok. Yeni bir proje ekleyin." /> : null}
+        ListEmptyComponent={projects ? <EmptyState text="Henüz proje yok. Yeni bir proje ekleyin." /> : undefined}
         renderItem={({ item }) => (
           <Card
             onPress={() => router.push({ pathname: '/project/[projectId]', params: { projectId: item.id, name: item.name } })}
@@ -59,7 +59,7 @@ export default function ProjectsScreen() {
             }
           >
             <Text style={styles.title}>{item.name}</Text>
-            {item.description ? <Text style={styles.desc}>{item.description}</Text> : null}
+            {item.description ? <Text style={styles.desc}>{item.description}</Text> : undefined}
             <Text style={styles.meta}>Oluşturulma: {new Date(item.createdAt).toLocaleDateString('tr-TR')}</Text>
           </Card>
         )}
