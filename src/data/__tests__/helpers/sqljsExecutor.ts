@@ -1,6 +1,6 @@
-// Testlerde gerçek SQLite motorunu (sql.js, saf JS derlemesi) SqlExecutor arayüzüyle sarar.
+// Testlerde gerçek SQLite motorunu (sql.js, WebAssembly derlemesi) SqlExecutor arayüzüyle sarar.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const initSqlJs = require('sql.js/dist/sql-asm.js');
+const initSqlJs = require('sql.js/dist/sql-wasm-inline.js');
 import { SqlExecutor } from '../../sql';
 import { migrate } from '../../schema';
 import { TraceRepository } from '../../repository';
